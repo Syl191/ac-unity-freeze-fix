@@ -1,0 +1,108 @@
+# AC Unity Freeze Fix (PS5)
+
+A PS5 payload that removes the recurring freezes of **Assassin's Creed Unity** (PS4 version 1.06, running on PS5), where the picture stops for several seconds, about once a minute, while the sound goes on.
+
+The fix lives in memory only. No game or system file is modified, and other games are left alone.
+
+## Status
+
+| | |
+|---|---|
+| Tested on | PS5 firmware 13.60, `CUSA00663` version 01.06 |
+| Before | Freezes of 9.0, 8.8 and 11.6 s in the first three minutes recorded |
+| After | No freeze in the first 25 minutes of play |
+| Other firmwares | Untested. The payload needs a firmware supported by the [PS5 payload SDK](https://github.com/ps5-payload-dev/sdk) |
+| Other game versions | Refused. The payload checks the code of the game and writes the fix only if it is the version that was analysed |
+
+## Usage
+
+You need a jailbroken PS5 with an ELF loader listening on port 9021, and your own copy of the game.
+
+1. Run your jailbreak as usual, then wait about ten seconds before sending more payloads.
+2. Send `acunity_freeze_fix.elf` to the console:
+
+   ```sh
+   nc -w 3 <PS5_IP> 9021 < acunity_freeze_fix.elf
+   ```
+
+3. Wait for this notification, then start the game:
+
+   ```
+   Welcome to AC Unity Freeze Fix
+   Firmware : 13.60
+   Please run the game
+   ```
+
+4. A few seconds after the game starts, you should see:
+
+   ```
+   CUSA00663
+   Version : 01.06
+   Freeze Fix successfully applied, enjoy!
+   ```
+
+The payload stays in the background and applies the fix again each time you start the game. It also works if the game is already running. Send it again after a console reboot. To remove the fix, close the game and restart the console.
+
+## What causes the freezes
+
+About once a minute, a thread of the game goes through a long text, one character at a time. Judging by its field names, this is probably the queue of usage statistics. The loop has this shape:
+
+```c
+do {
+  /* does a field start at text[i]? */
+  i++;
+} while(i <= strlen(text));
+```
+
+`strlen()` measures the whole text again for every character, so the cost grows with the square of the length. In the captures the thread used a full core for about 55 seconds, holding a lock all along. After 45 seconds, another thread of the game needed that lock, and the picture stopped until the work was finished. The freezes also got longer during the session, probably because the text keeps growing.
+
+## How the fix works
+
+Only that call to `strlen()` is redirected, to a small routine ([fastlen.S](src/fastlen.S)) that remembers the length. It measures the text again as soon as something may have changed. The game takes the same decisions, without the wait. In a simulation with 60,000 characters, the loop went from about 2 s to 0.01 s.
+
+The routine is written in the unused end of the last code page of the game. Every write is read back before success is reported.
+
+## Offline mode
+
+The payload also makes 23 network functions (connection state, DNS, PSN, HTTP) answer "no network" at once. This does not fix the freezes, which happened with it too. It is kept because it is part of the tested setup and avoids useless waits on an offline console.
+
+Its side effects: no co-op, errors in the Uplay and additional content menus, and some locked settings. To build the freeze fix alone, which has not been tested on a console:
+
+```sh
+make -C src clean all OFFLINE_MODE=0
+```
+
+## Troubleshooting
+
+The log is written to `/data/acunity_freeze_fix.log`. If a notification says that the fix was not applied, open an issue with this file, your firmware and your game version.
+
+## Building
+
+Install the [PS5 payload SDK](https://github.com/ps5-payload-dev/sdk), then:
+
+```sh
+export PS5_PAYLOAD_SDK=/opt/ps5-payload-sdk
+make -C src
+```
+
+| File | Role |
+|---|---|
+| `main.c` | Main loop and notifications |
+| `game.c` | Finds the game among the processes |
+| `freeze.c`, `fastlen.S` | The freeze fix |
+| `offline.c` | The offline mode |
+| `patch.c`, `pt.c` | Reading and writing in the memory of the game |
+
+## Credits
+
+- [John Törnblom](https://github.com/ps5-payload-dev) for the PS5 payload SDK, and for `pt.c` and `pt.h`, taken from [elfldr](https://github.com/ps5-payload-dev/elfldr) and modified
+- [shadPS4](https://github.com/shadps4-emu/shadPS4), used as a reference for the network error codes
+- Developed with the help of Claude (Anthropic)
+
+## License
+
+GPL-3.0-or-later. See [LICENSE](LICENSE).
+
+## Disclaimer
+
+This is an unofficial project, not affiliated with or endorsed by Ubisoft or Sony. It contains no game code or assets and does not bypass any copy protection. Provided without any warranty: use it at your own risk.
