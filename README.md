@@ -1,6 +1,6 @@
 # AC Unity Freeze Fix (PS5)
 
-> **Work in progress (1.1.1).** This branch replaces the method of 1.0.0, which stops being enough after about 1 h 45 of play. The fix is the one of the 1.1.0 test build, which is going through a session of more than two hours.
+> **1.1.1 is a pre-release.** It replaces the method of 1.0.0, which stops being enough after about 1 h 45 of play. No freeze so far, but a session of more than two hours is still being tested.
 
 A PS5 payload that removes the recurring freezes of **Assassin's Creed Unity** (PS4 version 1.06, running on PS5), where the picture stops for several seconds, about once a minute, while the sound goes on.
 
@@ -12,7 +12,7 @@ The fix lives in memory only. No game or system file is modified, and other game
 |---|---|
 | Tested on | PS5 firmware 13.60, `CUSA00663` version 01.06 |
 | Before | Freezes of 9.0, 8.8 and 11.6 s in the first three minutes recorded |
-| After | No freeze in a first short session. The long test is in progress |
+| After | No freeze so far. The test of more than two hours is in progress |
 | Other firmwares | Untested. The payload needs a firmware supported by the [PS5 payload SDK](https://github.com/ps5-payload-dev/sdk) |
 | Game patch | 1.06 is required. The payload compares the code of the game in memory with that patch, and applies the fix only if it matches. Otherwise it leaves the game as it is. The CUSA number does not decide |
 | Regions | Tested on the US release (`CUSA00663`). The release for Europe, Australia and part of Asia (`CUSA00605`) should work if its 1.06 patch contains the same code, but is untested. The Japanese release is recognised by its title, and is untested too |
