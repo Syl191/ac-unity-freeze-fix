@@ -57,7 +57,9 @@ kill_previous_instances(const char *const *names) {
 
   while(list && (ki = proc_next(list, size, ki))) {
     for(int i = 0; names[i]; i++) {
-      if(ki->ki_pid != getpid() && !strcmp(ki->ki_tdname, names[i])) {
+      // The system keeps only the first 16 characters of the name there.
+      if(ki->ki_pid != getpid() &&
+         !strncmp(ki->ki_tdname, names[i], sizeof(ki->ki_tdname) - 1)) {
         kill(ki->ki_pid, SIGKILL);
       }
     }
@@ -93,6 +95,7 @@ read_meta(const char *id, char title[128], char version[16]) {
   }
 }
 
+/* Only decides whether the game is worth a look: freeze.c checks its code. */
 static int
 is_unity(const char *id, const char *title) {
   for(size_t i = 0; i < sizeof(g_ids) / sizeof(g_ids[0]); i++) {
@@ -100,7 +103,8 @@ is_unity(const char *id, const char *title) {
       return 1;
     }
   }
-  return strcasestr(title, "creed") && strcasestr(title, "unity");
+  return (strcasestr(title, "creed") && strcasestr(title, "unity")) ||
+         (strstr(title, "クリード") && strstr(title, "ユニティ")); // Japan
 }
 
 /* Fills game if this process is the game. */

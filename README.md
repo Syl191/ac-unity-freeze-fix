@@ -1,6 +1,6 @@
 # AC Unity Freeze Fix (PS5)
 
-> **Work in progress (1.1.0).** This branch replaces the method of 1.0.0, which stops being enough after about 1 h 45 of play. A session of more than two hours is still being tested.
+> **Work in progress (1.1.1).** This branch replaces the method of 1.0.0, which stops being enough after about 1 h 45 of play. The fix is the one of the 1.1.0 test build, which is going through a session of more than two hours.
 
 A PS5 payload that removes the recurring freezes of **Assassin's Creed Unity** (PS4 version 1.06, running on PS5), where the picture stops for several seconds, about once a minute, while the sound goes on.
 
@@ -14,8 +14,8 @@ The fix lives in memory only. No game or system file is modified, and other game
 | Before | Freezes of 9.0, 8.8 and 11.6 s in the first three minutes recorded |
 | After | No freeze in a first short session. The long test is in progress |
 | Other firmwares | Untested. The payload needs a firmware supported by the [PS5 payload SDK](https://github.com/ps5-payload-dev/sdk) |
-| Game patch | 1.06 is required. The payload compares the code of the game in memory with that patch, and applies the fix only if it matches. It does not rely on the CUSA number |
-| Regions | Tested on the US release (`CUSA00663`). The release for Europe, Australia and part of Asia (`CUSA00605`) should work if its 1.06 patch contains the same code, but is untested. The Japanese release may not be recognised |
+| Game patch | 1.06 is required. The payload compares the code of the game in memory with that patch, and applies the fix only if it matches. Otherwise it leaves the game as it is. The CUSA number does not decide |
+| Regions | Tested on the US release (`CUSA00663`). The release for Europe, Australia and part of Asia (`CUSA00605`) should work if its 1.06 patch contains the same code, but is untested. The Japanese release is recognised by its title, and is untested too |
 
 ## Usage
 
@@ -31,7 +31,7 @@ You need a jailbroken PS5 with an ELF loader listening on port 9021, and your ow
 3. Wait for this notification, then start the game:
 
    ```
-   Welcome to AC Unity Freeze Fix 1.1.0
+   Welcome to AC Unity Freeze Fix 1.1.1
    Firmware : 13.60
    Please run the game
    ```
@@ -57,7 +57,7 @@ do {
 } while(i <= strlen(text));
 ```
 
-`strlen()` measures the whole text again for every character, so the cost grows with the square of the length. In the captures the thread used a full core for about 55 seconds, holding a lock all along. After 45 seconds, another thread of the game needed that lock, and the picture stopped until the work was finished. The freezes also got longer during the session, because the text grows with play time.
+`strlen()` measures the whole text again for every character, so the cost grows with the square of the length. In the captures the thread used a full core for about 50 seconds, holding a lock all along. After 45 seconds, another thread of the game needed that lock, and the picture stopped until the work was finished. The freezes also got longer during the session, because the text grows with play time.
 
 ## How the fix works
 
@@ -74,7 +74,7 @@ Version 1.0.0 made `strlen()` faster instead. Each pass still became longer with
 
 ## Offline mode
 
-The payload also makes 23 network functions (connection state, DNS, PSN, HTTP) answer "no network" at once. This does not fix the freezes, which happened with it too. It is kept because it is part of the tested setup and avoids useless waits on an offline console.
+Once the fix is in place, the payload also makes 23 network functions (connection state, DNS, PSN, HTTP) answer "no network" at once. This does not fix the freezes, which happened with it too. It is kept because it is part of the tested setup and avoids useless waits on an offline console.
 
 Its side effects: no co-op, errors in the Uplay and additional content menus, and some locked settings. To build the freeze fix alone, which has not been tested on a console:
 

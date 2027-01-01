@@ -80,6 +80,10 @@ pt_attach(pid_t pid) {
       }
       pt_continue(pid, WSTOPSIG(status));
     } else if(r == -1 && errno != EINTR) {
+      int err = errno;
+
+      pt_release(pid);
+      errno = err;
       return -1;
     }
     usleep(5000);

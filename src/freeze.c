@@ -44,7 +44,7 @@ skip_text(pid_t pid, uint64_t eboot) {
 
   if(game_read(pid, eboot + TASK_OFF, code, sizeof(code))) {
     say("freeze fix: cannot read the code of the game");
-    return PATCH_UNKNOWN;
+    return PATCH_LATER;
   }
   // The payload may be sent again while the game is running.
   already = !memcmp(jump, g_new, sizeof(g_new));
@@ -60,7 +60,6 @@ skip_text(pid_t pid, uint64_t eboot) {
     return PATCH_DONE;
   }
   if(game_write(pid, eboot + JUMP_OFF, g_new, sizeof(g_new))) {
-    game_write(pid, eboot + JUMP_OFF, g_old, sizeof(g_old));
     return PATCH_FAILED;
   }
   say("freeze fix: ok, the text is no longer read (%lx)",
