@@ -1,5 +1,7 @@
 # AC Unity Freeze Fix (PS5)
 
+> **Work in progress (1.1.0).** This branch replaces the method of 1.0.0, which stops being enough after about 1 h 45 of play. A session of more than two hours is still being tested.
+
 A PS5 payload that removes the recurring freezes of **Assassin's Creed Unity** (PS4 version 1.06, running on PS5), where the picture stops for several seconds, about once a minute, while the sound goes on.
 
 The fix lives in memory only. No game or system file is modified, and other games are left alone.
@@ -10,7 +12,7 @@ The fix lives in memory only. No game or system file is modified, and other game
 |---|---|
 | Tested on | PS5 firmware 13.60, `CUSA00663` version 01.06 |
 | Before | Freezes of 9.0, 8.8 and 11.6 s in the first three minutes recorded |
-| After | No freeze in the first 25 minutes of play |
+| After | No freeze in a first short session. The long test is in progress |
 | Other firmwares | Untested. The payload needs a firmware supported by the [PS5 payload SDK](https://github.com/ps5-payload-dev/sdk) |
 | Other game versions | Refused. The payload checks the code of the game and writes the fix only if it is the version that was analysed |
 
@@ -28,7 +30,7 @@ You need a jailbroken PS5 with an ELF loader listening on port 9021, and your ow
 3. Wait for this notification, then start the game:
 
    ```
-   Welcome to AC Unity Freeze Fix
+   Welcome to AC Unity Freeze Fix 1.1.0
    Firmware : 13.60
    Please run the game
    ```
@@ -54,13 +56,20 @@ do {
 } while(i <= strlen(text));
 ```
 
-`strlen()` measures the whole text again for every character, so the cost grows with the square of the length. In the captures the thread used a full core for about 55 seconds, holding a lock all along. After 45 seconds, another thread of the game needed that lock, and the picture stopped until the work was finished. The freezes also got longer during the session, probably because the text keeps growing.
+`strlen()` measures the whole text again for every character, so the cost grows with the square of the length. In the captures the thread used a full core for about 55 seconds, holding a lock all along. After 45 seconds, another thread of the game needed that lock, and the picture stopped until the work was finished. The freezes also got longer during the session, because the text grows with play time.
 
 ## How the fix works
 
-Only that call to `strlen()` is redirected, to a small routine ([fastlen.S](src/fastlen.S)) that remembers the length. It measures the text again as soon as something may have changed. The game takes the same decisions, without the wait. In a simulation with 60,000 characters, the loop went from about 2 s to 0.01 s.
+The task that reads this text starts by checking whether it is empty, and if so goes straight to its normal end. The fix makes that jump unconditional, so the text is never read. Two bytes change, at `eboot.bin + 0x4628725`:
 
-The routine is written in the unused end of the last code page of the game. Every write is read back before success is reported.
+| | Bytes | Meaning |
+|---|---|---|
+| Before | `0f 84` | jump if the text is empty |
+| After | `90 e9` | always jump |
+
+The payload first checks the code of the whole task, and reads the bytes back before it reports success.
+
+Version 1.0.0 made `strlen()` faster instead. Each pass still became longer with play time, and the game stopped completely after 114 minutes.
 
 ## Offline mode
 
@@ -89,7 +98,7 @@ make -C src
 |---|---|
 | `main.c` | Main loop and notifications |
 | `game.c` | Finds the game among the processes |
-| `freeze.c`, `fastlen.S` | The freeze fix |
+| `freeze.c` | The freeze fix |
 | `offline.c` | The offline mode |
 | `patch.c`, `pt.c` | Reading and writing in the memory of the game |
 

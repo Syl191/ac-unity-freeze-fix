@@ -19,16 +19,6 @@ $(ELF): $(SRCS) $(wildcard *.h)
 	$(CC) -Wall -Wextra -Werror -O2 -DOFFLINE_MODE=$(OFFLINE_MODE) -o $@ $(SRCS)
 	$(STRIP) --strip-all $@
 
-# Only needed after a change in fastlen.S.
-fastlen_code.h: fastlen.S
-	$(CC) -c -o fastlen.o $<
-	$(OBJCOPY) -O binary -j .text fastlen.o fastlen.bin
-	{ echo "/* Generated from fastlen.S by the Makefile. */"; \
-	  echo "static const uint8_t g_fastlen[] = {"; \
-	  od -An -v -tx1 fastlen.bin | sed 's/ \(..\)/ 0x\1,/g'; \
-	  echo "};"; } > $@
-	rm -f fastlen.o fastlen.bin
-
 clean:
 	rm -f $(ELF)
 

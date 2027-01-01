@@ -1,7 +1,7 @@
 /* AC Unity Freeze Fix - PS5 payload.
  *
  * Waits for Assassin's Creed Unity (PS4 version) and corrects, in the memory of
- * that process only, the loop that freezes the game (see freeze.c). No file of
+ * that process only, the task that freezes the game (see freeze.c). No file of
  * the game or of the system is modified.
  *
  * pt.c / pt.h come from ps5-payload-dev/elfldr (John Tornblom, GPLv3+).
@@ -27,6 +27,7 @@
 
 #define PAYLOAD_NAME "acu_freezefix.elf"
 #define NAME         "AC Unity Freeze Fix"
+#define VERSION      "1.1.0"
 #define START_S      3  // left to the game to start
 #define RETRY_S      3
 #define MAX_TRIES    20
@@ -85,7 +86,7 @@ main(void) {
   usleep(200000);
   syscall(SYS_thr_set_name, -1, PAYLOAD_NAME);
   remove(LOG_PATH);
-  notify("Welcome to " NAME "\nFirmware : %x.%02x\nPlease run the game",
+  notify("Welcome to " NAME " " VERSION "\nFirmware : %x.%02x\nPlease run the game",
          fw >> 24, (fw >> 16) & 0xff);
 
   while(1) {
