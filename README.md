@@ -14,7 +14,8 @@ The fix lives in memory only. No game or system file is modified, and other game
 | Before | Freezes of 9.0, 8.8 and 11.6 s in the first three minutes recorded |
 | After | No freeze in a first short session. The long test is in progress |
 | Other firmwares | Untested. The payload needs a firmware supported by the [PS5 payload SDK](https://github.com/ps5-payload-dev/sdk) |
-| Other game versions | Refused. The payload checks the code of the game and writes the fix only if it is the version that was analysed |
+| Game patch | 1.06 is required. The payload compares the code of the game in memory with that patch, and applies the fix only if it matches. It does not rely on the CUSA number |
+| Regions | Tested on the US release (`CUSA00663`). The release for Europe, Australia and part of Asia (`CUSA00605`) should work if its 1.06 patch contains the same code, but is untested. The Japanese release may not be recognised |
 
 ## Usage
 
